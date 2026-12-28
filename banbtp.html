@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BanBTP</title>
+<style>
+  :root {
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 26px;
+    --sidebar-w: 268px;
+    --chat-max: 760px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f1012;
+    --bg-ambient: radial-gradient(900px 420px at 50% -120px, rgba(196, 178, 145, 0.08), transparent 65%);
+    --bg-sidebar: #0b0c0e;
+    --bg-elevated: #191a1e;
+    --bg-hover: rgba(255, 255, 255, 0.05);
+    --bg-active: rgba(255, 255, 255, 0.085);
+    --bg-input: #17181c;
+    --bg-user-msg: #1e2026;
+    --bg-code: #0a0b0d;
+    --bg-menu: #18191e;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.13);
+    --border-focus: rgba(212, 192, 152, 0.42);
+    --text: #f2f1ee;
+    --text-secondary: #b4b2ac;
+    --text-muted: #7c7b76;
+    --gold: #d4c098;
+    --gold-soft: rgba(212, 192, 152, 0.14);
+    --accent: #f2f1ee;
+    --accent-fg: #0f1012;
+    --btn-hover: rgba(255, 255, 255, 0.07);
+    --pill-bg: rgba(255, 255, 255, 0.045);
+    --thought-bg: rgba(255, 255, 255, 0.025);
+    --danger: #f06565;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --composer-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  [data-theme="light"] {
+    --bg: #faf9f7;
+    --bg-ambient: radial-gradient(900px 420px at 50% -120px, rgba(168, 138, 86, 0.09), transparent 65%);
+    --bg-sidebar: #f3f1ed;
+    --bg-elevated: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.045);
+    --bg-active: rgba(0, 0, 0, 0.075);
+    --bg-input: #ffffff;
+    --bg-user-msg: #ece9e3;
+    --bg-code: #eeece7;
+    --bg-menu: #ffffff;
+    --border: rgba(20, 18, 14, 0.08);
+    --border-strong: rgba(20, 18, 14, 0.14);
+    --border-focus: rgba(154, 124, 70, 0.48);
+    --text: #151412;
+    --text-secondary: #52504a;
+    --text-muted: #7c7970;
+    --gold: #9a7c46;
+    --gold-soft: rgba(154, 124, 70, 0.12);
+    --accent: #151412;
+    --accent-fg: #faf9f7;
+    --btn-hover: rgba(0, 0, 0, 0.055);
+    --pill-bg: rgba(0, 0, 0, 0.04);
+    --thought-bg: rgba(0, 0, 0, 0.025);
+    --danger: #d14343;
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.12);
+    --composer-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, textarea, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .app {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    position: relative;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 40;
+  }
+
+  .sidebar.collapsed {
+    margin-left: calc(-1 * var(--sidebar-w));
+  }
+
+  .app:not(.sidebar-is-collapsed) #sidebarOpenBtn {
+    display: none;
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 8px;
+    gap: 6px;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 6px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(212, 192, 152, 0.28);
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    background: var(--btn-hover);
+    color: var(--text);
+  }
+
+  .sidebar-actions {
+    padding: 4px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .new-chat-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .new-chat-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--border-focus);
+    background: var(--pill-bg);
+  }
+
+  .search-box svg {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 14px;
+  }
+
+  .chat-list::-webkit-scrollbar,
+  .messages-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-list::-webkit-scrollbar-thumb,
+  .messages-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+
+  .list-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 10px 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    gap: 6px;
+    transition: background 0.12s ease, color 0.12s ease;
+    position: relative;
+    margin-bottom: 2px;
+  }
+
+  .chat-item:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  .chat-item.active {
+    background: var(--bg-active);
+    color: var(--text);
+  }
+
+  .chat-item-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .chat-item-del {
+    opacity: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+  }
+
+  .chat-item:hover .chat-item-del,
+  .chat-item.active .chat-item-del {
+    opacity: 1;
+  }
+
+  .chat-item-del:hover {
+    background: var(--btn-hover);
+    color: var(--danger);
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .footer-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 2px;
+    gap: 8px;
+  }
+
+  .profile-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .profile-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    border: 1px solid rgba(212, 192, 152, 0.3);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .profile-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profile-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Overlay for mobile sidebar */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+  }
+
+  .sidebar-backdrop.show {
+    display: block;
+  }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    position: relative;
+    background: var(--bg-ambient), var(--bg);
+  }
+
+  .topbar {
+    height: 60px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 20;
+    position: relative;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Mode Selector */
+  .model-wrap {
+    position: relative;
+  }
+
+  .model-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition: background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .model-btn:hover {
+    background: var(--btn-hover);
+  }
+
+  .model-btn .tag {
+    color: var(--gold);
+    font-weight: 500;
+    font-size: 13px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    border: 1px solid rgba(212, 192, 152, 0.25);
+  }
+
+  .model-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 286px;
+    background: var(--bg-menu);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--shadow);
+    display: none;
+    z-index: 50;
+  }
+
+  .model-menu.open {
+    display: block;
+    animation: menuFade 0.14s ease-out;
+  }
+
+  @keyframes menuFade {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .model-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: left;
+    transition: background 0.12s ease;
+  }
+
+  .model-option:hover {
+    background: var(--btn-hover);
+  }
+
+  .model-opt-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .model-opt-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .model-check {
+    color: var(--gold);
+    opacity: 0;
+    flex-shrink: 0;
+  }
+
+  .model-option.selected .model-check {
+    opacity: 1;
+  }
+
+  .pill-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+    background: var(--pill-bg);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .pill-action:hover {
+    background: var(--btn-hover);
+    color: var(--text);
+    border-color: var(--border-focus);
+  }
+
+  /* Messages Area */
+  .messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px 28px;
+    scroll-behavior: smooth;
+  }
+
+  .messages-inner {
+    max-width: var(--chat-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100%;
+  }
+
+  /* Empty State */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 12px 24px;
+  }
+
+  .empty-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 192, 152, 0.3);
+    background: var(--gold-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    color: var(--gold);
+    box-shadow: 0 8px 30px rgba(212, 192, 152, 0.12);
+  }
+
+  .empty-title {
+    font-size: 30px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.03em;
+  }
+
+  .empty-sub {
+    font-size: 14.5px;
+    color: var(--text-muted);
+    margin: 0 0 30px;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+
+  .suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .suggestion-card {
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: var(--pill-bg);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .suggestion-card:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-focus);
+    transform: translateY(-1px);
+  }
+
+  .suggestion-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .suggestion-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Message Rows */
+  .msg-row {
+    display: flex;
+    width: 100%;
+    animation: msgIn 0.18s ease-out;
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row.user {
+    justify-content: flex-end;
+  }
+
+  .msg-row.assistant {
+    justify-content: flex-start;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .user-bubble {
+    max-width: 78%;
+    background: var(--bg-user-msg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: 20px 20px 6px 20px;
+    font-size: 15.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .ai-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid rgba(212, 192, 152, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  .ai-body {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .ai-text {
+    font-size: 15.5px;
+    line-height: 1.68;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .ai-text code {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* Reasoning block */
+  .thought-box {
+    margin-bottom: 10px;
+    border-left: 2px solid var(--border-focus);
+    padding-left: 12px;
+  }
+
+  .thought-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 2px 0;
+    font-weight: 500;
+    transition: color 0.12s ease;
+  }
+
+  .thought-toggle:hover {
+    color: var(--text-secondary);
+  }
+
+  .thought-toggle.thinking {
+    color: var(--gold);
+    animation: pulseText 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulseText {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .thought-content {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    background: var(--thought-bg);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  .thought-content.open {
+    display: block;
+  }
+
+  /* Streaming cursor & typing dots */
+  .stream-cursor {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-left: 5px;
+    vertical-align: middle;
+    animation: blinkDot 0.8s ease-in-out infinite;
+  }
+
+  @keyframes blinkDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.72); }
+  }
+
+  .thinking-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+  }
+
+  .thinking-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: bounceDot 1.2s infinite ease-in-out;
+  }
+
+  .thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+  @keyframes bounceDot {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Message actions */
+  .msg-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 8px;
+    opacity: 0.65;
+    transition: opacity 0.15s ease;
+  }
+
+  .msg-row.assistant:hover .msg-actions {
+    opacity: 1;
+  }
+
+  .act-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .act-btn:hover {
+    background: var(--btn-hover);
+    color: var(--text);
+  }
+
+  .act-btn.active {
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  /* Composer */
+  .composer-area {
+    flex-shrink: 0;
+    padding: 4px 18px 14px;
+    background: linear-gradient(to top, var(--bg) 76%, transparent);
+  }
+
+  .composer-wrap {
+    max-width: var(--chat-max);
+    margin: 0 auto;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 11px 11px 11px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: var(--composer-shadow);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .composer-wrap:focus-within {
+    border-color: var(--border-focus);
+  }
+
+  .composer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .composer-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 15.5px;
+    line-height: 1.5;
+    resize: none;
+    max-height: 180px;
+    min-height: 26px;
+    padding: 4px 0;
+  }
+
+  .composer-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+
+  .send-btn:hover {
+    opacity: 0.9;
+  }
+
+  .send-btn:active {
+    transform: scale(0.95);
+  }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 9px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: var(--bg-elevated);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      margin-left: 0;
+      transform: translateX(0);
+    }
+
+    .sidebar.collapsed {
+      margin-left: 0;
+      transform: translateX(-100%);
+    }
+
+    .suggestions {
+      grid-template-columns: 1fr;
+    }
+
+    .user-bubble {
+      max-width: 88%;
+    }
+
+    .pill-action span.hide-mobile {
+      display: none;
+    }
+
+    .empty-title {
+      font-size: 25px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-backdrop" id="backdrop"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Chat history">
+    <div class="sidebar-top">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span class="brand-name">BanBTP</span>
+      </div>
+      <button class="icon-btn" id="sidebarCloseBtn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="new-chat-btn" id="newChatBtn" type="button" title="New chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search conversations" aria-label="Search conversations">
+      </div>
+    </div>
+
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">
+      <div class="footer-profile">
+        <div class="profile-left">
+          <div class="profile-avatar">B</div>
+          <div style="min-width:0">
+            <div class="profile-name">BanBTP</div>
+            <div class="profile-sub">Workspace</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="themeBtnSidebar" type="button" title="Switch theme" aria-label="Switch theme">
+          <svg id="themeIconSidebar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="sidebarOpenBtn" type="button" title="Open sidebar" aria-label="Open sidebar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+
+        <div class="model-wrap">
+          <button class="model-btn" id="modelBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span id="modelLabel">BanBTP</span>
+            <span class="tag" id="modelTag">Standard</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted)"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div class="model-menu" id="modelMenu" role="menu">
+            <button class="model-option selected" type="button" data-model="Standard" role="menuitem">
+              <div>
+                <div class="model-opt-title">BanBTP</div>
+                <div class="model-opt-desc">Balanced everyday responses</div>
+              </div>
+              <svg class="model-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="model-option" type="button" data-model="Think" role="menuitem">
+              <div>
+                <div class="model-opt-title">BanBTP Think</div>
+                <div class="model-opt-desc">Extended reasoning before replying</div>
+              </div>
+              <svg class="model-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button class="model-option" type="button" data-model="Fast" role="menuitem">
+              <div>
+                <div class="model-opt-title">BanBTP Fast</div>
+                <div class="model-opt-desc">Quick, concise delivery</div>
+              </div>
+              <svg class="model-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="pill-action" id="newTopicBtn" type="button" title="Start a new topic">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="hide-mobile">New topic</span>
+        </button>
+        <button class="icon-btn" id="themeBtnTop" type="button" title="Switch theme" aria-label="Switch theme">
+          <svg id="themeIconTop" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="messages-scroll" id="messagesScroll">
+      <div class="messages-inner" id="messagesInner"></div>
+    </div>
+
+    <div class="composer-area">
+      <div class="composer-wrap">
+        <div class="composer-row">
+          <textarea class="composer-input" id="composerInput" rows="1" placeholder="Message BanBTP"></textarea>
+          <button class="send-btn" id="sendBtn" type="button" aria-label="Send message" title="Send">
+            <svg id="sendIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="disclaimer">BanBTP can make mistakes. Verify important information.</div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STARTERS = ["Hey, how's it going?", "Hi there. What's on your mind?", "Hello! Anything you want to talk about?", "Hey, how's your day been so far?", "Hi! What are you up to right now?", "Hey there. Do you have a question, or just chatting?", "Hello. Everything going okay today?", "Hey! Been working on anything interesting lately?", "Hi. How are things?", "Hello! Ready whenever you are.", "Hey, long time no talk. What's new?", "Hi there. Need help figuring something out?", "Hello. Hope your day is going well.", "Hey! What's the plan for today?", "Hi. Anything I can help with?", "Hey there. Got anything good going on?", "Hello! Just checking in.", "Hey. What's happening?", "Hi there. Everything alright?", "Hello. Where should we start?", "Hey! Got a minute to chat?", "Hi there. What's keeping you busy?", "Hello! Thinking about anything in particular?", "Hey, how's everything going on your end?", "Hi! Any plans for the rest of the day?", "Hello there. How's your week treating you?", "Hey! Need a second opinion on something?", "Hi. What's the latest?", "Hello! Want to jump into a topic?", "Hey there. Doing alright today?", "Hi! Anything interesting happen recently?", "Hello. What are we working on today?", "Hey! Got any questions for me?", "Hi there. Just hanging out?", "Hello! Good to see you.", "Hey. What's going on?", "Hi! Feeling good about things today?", "Hello there. Ready to get started?", "Hey, anything new since last time?", "Hi! Just stopping by to say hello.", "Hey! What can I help you with today?", "Welcome back. What are we diving into?", "Hi! Got a tough question or just passing time?", "Hello! Ask me anything and I'll do my best.", "Hey there. Want to brainstorm something?", "Hi! Need a quick answer or a fresh perspective?", "Hello! What's been taking up your attention today?", "Hey, good to have you here. What's up?", "Hi there. Anything you want to bounce off me?", "Hello! Ready to tackle whatever you've got.", "Hey! Working through a problem or just exploring?", "Hi there. Tell me what you're thinking about.", "Hello. Anything interesting on your agenda?", "Hey! Need help making a call on something?", "Hi. What's the first thing on your list today?", "Hello there! Feel free to start wherever you'd like.", "Hey! What's something you've been curious about lately?", "Hi there. Let me know what you need.", "Hello! Want to pick up where things left off?", "Hey. Got anything weird, fun, or practical to talk about?"];
+
+const RESPONSES = ["yes", "no", "Yes.", "No.", "Yes, absolutely.", "No, definitely not.", "Yes, that's right.", "No, that's not right.", "Maybe.", "Probably.", "Probably not.", "Definitely.", "Definitely not.", "Unlikely.", "100% yes.", "Not a chance.", "It's possible.", "It's not possible.", "It depends.", "Hard to say.", "I'm not sure.", "I don't know.", "I wouldn't bet on it.", "You could say that.", "Technically, yes.", "Technically, no.", "In theory, yes. In practice, no.", "That's a strong maybe.", "Ask me again in 5 minutes.", "Definitely... maybe.", "I lean toward yes.", "I lean toward no.", "Sure, why not.", "Please don't.", "Go for it.", "Stop right there.", "Most likely.", "Not really.", "Sort of.", "Pretty much.", "Not at all.", "For the most part, yes.", "In most cases, no.", "Sometimes.", "Always.", "Never.", "Rarely.", "Occasionally.", "Usually.", "More or less.", "Yes and no.", "Neither.", "Both.", "Either one works.", "That's correct.", "That's incorrect.", "Exactly.", "Not quite.", "Close enough.", "Far from it.", "I agree.", "I disagree.", "I think so.", "I don't think so.", "It could go either way.", "Too early to tell.", "Too late for that.", "You'll have to check.", "Ask again later.", "Without a doubt.", "Certainly.", "Certainly not.", "Affirmative.", "Negative.", "Yep.", "Nope.", "Yeah.", "Nah.", "Sure thing.", "No way.", "Possibly.", "Doubtful.", "Very doubtful.", "Likely.", "Quite likely.", "Not likely.", "Highly unlikely.", "I'd say yes.", "I'd say no.", "If I had to guess, yes.", "If I had to guess, no.", "Could be.", "Couldn't be.", "Might be.", "Might not be.", "Not necessarily.", "Not entirely.", "Partially.", "Mostly.", "Almost.", "Barely.", "Hardly.", "Absolutely not.", "By all means.", "Of course not.", "Not a problem.", "No doubt about it.", "I'm leaning yes.", "I'm leaning no.", "It's a toss-up.", "It's up in the air.", "I'm on the fence.", "Can't confirm that.", "Can't deny that.", "Sounds like a yes.", "Sounds like a no.", "Looks like a yes.", "Looks like a no.", "Feels like a maybe.", "First, check the basics. Second, double-check the details. Third, decide from there.", "First, keep it simple. Second, see how it goes. Third, adjust if you need to.", "First, wait a minute. Second, think it over. Third, make your move.", "First, yes. Second, maybe not. Third, it depends.", "First, look at what you have. Second, figure out what you need. Third, go from there.", "First, try it once. Second, see what happens. Third, decide if it's worth doing again.", "First, ask yourself if it matters. Second, check your options. Third, pick the easiest one.", "First, start small. Second, build on it. Third, keep it consistent.", "First, don't rush. Second, compare the options. Third, commit to one.", "First, make sure it works. Second, keep it organized. Third, leave it alone.", "First of all, probably. Second of all, it's hard to be sure.", "First, there's the easy way. Second, there's the right way. Third, there's whatever works.", "First, check if it's even necessary. Second, look for a shortcut. Third, just get it done.", "First, take a step back. Second, look at the big picture. Third, start over if needed.", "First, you might want to check. Second, you might want to wait. Third, you'll know soon enough.", "First, gather what you need. Second, put it together. Third, test it out.", "First, slow down. Second, look closely. Third, move forward.", "First, list your options. Second, cross off the bad ones. Third, pick what's left.", "First, read it carefully. Second, think it through. Third, respond when ready.", "First, plan for the best. Second, prepare for the worst. Third, hope for the middle.", "First, keep your expectations low. Second, try anyway. Third, see what surprises you.", "First, get the hard part out of the way. Second, do the easy part. Third, take a break.", "First, verify the facts. Second, check the timing. Third, make the call.", "First, take a guess. Second, check if you're close. Third, adjust.", "First, pause. Second, breathe. Third, keep going.", "First, look at the pros. Second, look at the cons. Third, go with your gut.", "First, define the problem. Second, find a simple fix. Third, move on.", "First, do the minimum. Second, make it better. Third, make it last.", "First, ask questions. Second, listen closely. Third, decide what makes sense.", "First, check if it's urgent. Second, check if it's important. Third, prioritize.", "First, notice the pattern. Second, break the habit. Third, repeat.", "First, clean it up. Second, organize it. Third, maintain it.", "First, write it down. Second, come back tomorrow. Third, see if it still sounds good.", "First, accept where things are. Second, pick one small change. Third, stick with it.", "First, test the small version. Second, see what breaks. Third, fix it and scale up.", "That depends on the situation.", "There are a few different ways to look at it.", "It varies from person to person.", "It's a bit complicated.", "The short answer is yes.", "The short answer is no.", "There isn't a single right answer.", "Both options have pros and cons.", "It comes down to personal preference.", "It depends on what you're trying to achieve.", "Context matters a lot here.", "That's actually a pretty common question.", "A lot of people wonder about that.", "It's simpler than it looks.", "It takes a little bit of time.", "There's no easy way around it.", "It's mostly a matter of timing.", "You have to weigh the options.", "That's just how it works.", "Everything has a trade-off.", "It works well under the right conditions.", "Sometimes it works, sometimes it doesn't.", "That makes sense.", "That doesn't make much sense.", "I can see why you'd ask that.", "That's a fair point.", "Good question.", "Let me think about that—actually, it depends.", "It's hard to give a straight answer to that.", "There are a lot of factors involved.", "The details matter here.", "Generally speaking, yes.", "Generally speaking, no.", "In theory, yes.", "In practice, it's different.", "Most people would say yes.", "Most people would say no.", "Experts have mixed opinions on this.", "It usually gets better with time.", "It usually sorts itself out.", "That varies depending on who you ask.", "There's more than one way to do it.", "It depends heavily on the context.", "On the surface, it looks simple.", "Underneath, it's a little more involved.", "There are two main sides to that.", "It's usually a combination of both.", "One leads to the other.", "It tends to change over time.", "It isn't always that straightforward.", "Sometimes the answer changes from day to day.", "It works differently for everyone.", "The standard answer is usually yes.", "The standard answer is usually no.", "It's more common than people realize.", "It's less common than people think.", "That explains part of it, at least.", "There's usually a reason behind it.", "It's easy to overlook the small stuff.", "Most of the time, it comes down to details.", "It isn't as bad as it sounds.", "It isn't as simple as it sounds.", "It's somewhere in between.", "Nobody really agrees on the best way.", "Everyone has their own method for that.", "That's one of those things you just have to see.", "It usually balances out eventually.", "Different situations call for different answers.", "That's a pretty broad question.", "You could argue it either way.", "There's truth on both sides.", "It depends on what you value most.", "The outcome usually depends on preparation.", "A small change can make a big difference.", "It often comes down to habit.", "Sometimes it's just coincidence.", "Most people learn that the hard way.", "It's a classic trade-off.", "Nothing works 100% of the time.", "Results may vary.", "You should probably give it a try.", "It might be best to wait.", "Take your time with it.", "Do what feels right to you.", "Start with the basics.", "Keep it simple.", "You might want to double-check that.", "It's worth looking into.", "Don't rush it.", "Go with your gut.", "Ask someone you trust.", "Do a little more research first.", "Make a quick list and compare.", "Just focus on one step at a time.", "Be careful with that.", "Hold off for now.", "Try a different approach.", "Stick with what you know works.", "See how it goes first.", "Plan ahead just in case.", "Have a backup plan.", "Talk it over with someone.", "Give it another shot.", "It's okay to change your mind.", "You can always adjust later.", "Keep your options open.", "Look at the big picture.", "Pay attention to the details.", "Trust your judgment.", "Don't overthink it.", "Make sure you're prepared.", "Check the instructions again.", "Sleep on it and decide tomorrow.", "Do whatever is easiest.", "Do whatever makes the most sense for you.", "Take a break and come back to it.", "Write it down so you don't forget.", "Keep practicing.", "Just be patient.", "Give yourself some extra time.", "Try looking at it from another angle.", "Ask for a second opinion.", "Keep things organized.", "Don't commit until you're sure.", "Start small and see how it feels.", "Test it out first.", "Read through everything carefully.", "Double-check before you finish.", "Leave yourself some wiggle room.", "Set a reminder for later.", "Break it into smaller pieces.", "Handle the easiest part first.", "Handle the most important part first.", "Take a step back for a minute.", "Don't ignore the small warning signs.", "Follow up if you don't hear back.", "Keep track of what you tried.", "Save a copy just in case.", "Simplify it as much as you can.", "Cut out anything unnecessary.", "Focus on quality over speed.", "Focus on getting it done first.", "Be realistic about what you can do.", "Give it a fair chance.", "Don't force it if it isn't working.", "Walk away for ten minutes and reset.", "Make sure everyone is on the same page.", "Clear out the distractions.", "Check if there's an easier way.", "Keep doing what's already working.", "Change one thing at a time.", "Don't compare your timeline to anyone else's.", "Just start somewhere.", "Pick a direction and adjust along the way.", "Stay calm and figure it out.", "Look closely before you decide.", "Don't say yes right away if you're unsure.", "Keep it simple until you need more.", "Do a quick sanity check.", "Make a decision and stick with it for a bit.", "Okay.", "Got it.", "I see.", "Understood.", "Makes sense.", "Fair enough.", "Interesting.", "Good to know.", "That's true.", "Right.", "Sure.", "Sounds good.", "Alright.", "No problem.", "Of course.", "Naturally.", "Honestly, yes.", "Honestly, no.", "To be fair, it happens.", "I get that.", "That's understandable.", "I hear you.", "That's a good way to put it.", "You're not wrong.", "True.", "False.", "Correct.", "Incorrect.", "Wait and see.", "We'll see.", "Let's see what happens.", "Time will tell.", "Anything is possible.", "Nothing is guaranteed.", "It happens.", "Such is life.", "Could be better.", "Could be worse.", "Not bad.", "Pretty good.", "Just okay.", "So-so.", "No complaints.", "It's fine.", "Everything looks good.", "Seems reasonable.", "That tracks.", "Noted.", "Thanks for sharing.", "Glad to hear it.", "Okay, got it.", "Fair point.", "Good call.", "Makes total sense.", "I follow you.", "I hear what you're saying.", "That's fair.", "That works.", "Works for me.", "Sounds fair.", "Sounds reasonable.", "Sounds right.", "Right on.", "Totally.", "Indeed.", "Agreed.", "Same here.", "Good stuff.", "Nice.", "Cool.", "Neat.", "Great.", "Awesome.", "Wonderful.", "Perfect.", "Fine by me.", "All set.", "Ready when you are.", "No issue there.", "That's fine.", "I'm good with that.", "Whatever works.", "Up to you.", "Your call.", "If you say so.", "Good enough.", "That'll do.", "Works well enough.", "Copy that.", "Roger that.", "Loud and clear.", "Gotcha.", "I'm with you.", "Good catch.", "Good eye.", "Nice catch.", "That's helpful.", "Good to hear.", "Glad that worked.", "Sorry to hear that.", "Rough.", "Tough one.", "Happens.", "Oh well.", "Anyway...", "Moving on.", "Back to it.", "Let's keep going.", "About half.", "A little bit.", "A lot.", "Almost all of them.", "Hardly any.", "None.", "Several.", "Just a few.", "More than you'd think.", "Less than you'd expect.", "Around 50/50.", "Very likely.", "Not very likely.", "Soon.", "Not yet.", "Later.", "Right now.", "Eventually.", "In a little while.", "Give it a couple of days.", "Maybe next week.", "It takes a while.", "Pretty quickly.", "Sooner or later.", "At some point.", "Every now and then.", "Once in a while.", "All the time.", "Almost never.", "Right about now.", "Give it five minutes.", "Give it an hour.", "Maybe tomorrow.", "Next month, maybe.", "By the end of the day.", "By the end of the week.", "In a few days.", "A couple of weeks.", "Quite a while.", "Not long at all.", "Faster than you'd think.", "Slower than expected.", "Right on time.", "A little early.", "A little late.", "Too soon.", "Long overdue.", "Somewhere in the middle.", "Roughly equal.", "Almost none.", "Nearly everyone.", "Quite a few.", "More than enough.", "Not quite enough.", "Just the right amount.", "A handful.", "Dozens.", "Too many to count.", "Slim chance.", "Decent chance.", "Strong chance.", "Better than average odds.", "Worse than average odds.", "Pretty rare.", "Fairly common.", "Extremely common.", "Every single time.", "Most of the time.", "Half the time.", "Less than half.", "More than half.", "Occasionally, at best.", "Why do you ask?", "What do you think?", "How do you feel about it?", "What happened?", "Are you sure?", "Can you tell me more?", "What else?", "And then what?", "Is that what you expected?", "Does that help?", "Would you like to try something else?", "What's the main goal here?", "When did that start?", "Have you tried anything else?", "Which one do you prefer?", "What's the next step?", "How did that happen?", "What makes you say that?", "Where did you hear that?", "How long has that been going on?", "What are you leaning toward?", "What's holding you back?", "Is there a deadline?", "Who else is involved?", "What would you rather do?", "If you had to pick one, which one?", "What's the worst that could happen?", "What's the best-case scenario?", "Does it matter much in the long run?", "Have you checked lately?", "Do you want a quick answer or a long one?", "Should we look at another option?", "Is there anything missing?", "Does that sound fair?", "What part is bothering you most?", "What part went well?", "Ready for the next thing?", "Anything else on your mind?", "Want to keep talking about it?", "Want to switch topics?", "That happens more often than you'd think.", "It really just depends on the day.", "I can see both sides of it.", "You make a good point.", "That's pretty standard.", "Nothing unusual about that.", "It's worth keeping in mind.", "There's no harm in checking.", "Might as well see what happens.", "It's probably fine.", "It's probably not a big deal.", "You'd be surprised.", "I wouldn't worry too much about it.", "That's a tough call.", "It's a mixed bag.", "Could go either way, honestly.", "There's always a chance.", "You never really know until you try.", "It usually works out in the end.", "Sometimes you just have to go with it.", "That sounds about right.", "That sounds a little off.", "I've heard that before.", "That's news to me.", "Makes sense to me.", "I wouldn't be surprised.", "That tracks with how things usually go.", "It's easier said than done.", "Easier than you'd expect.", "Harder than it looks.", "Takes some getting used to.", "You'll get the hang of it.", "Once you start, it gets easier.", "The hardest part is getting started.", "It's all about consistency.", "A little goes a long way.", "Slow and steady usually works best.", "Better safe than sorry.", "Better late than never.", "No harm done.", "No big deal.", "Happens to the best of us.", "You're not the only one.", "A lot of people deal with that.", "That's a very fair concern.", "I can see why that would be frustrating.", "I can see why that would be exciting.", "That's definitely something to think about.", "Good to keep on the radar.", "It's on the list.", "Not a bad idea at all.", "Worth a shot.", "Can't hurt to ask.", "Might be worth double-checking later.", "Let's see how it plays out.", "We'll figure it out.", "There's always another way.", "If one way doesn't work, try another.", "It's usually somewhere in the middle.", "Not everything has to be complicated.", "Keep an eye on it.", "Give it some space.", "Let it sit for a bit.", "You'll figure it out soon enough.", "Everything takes a little patience.", "Sometimes the simplest answer is the right one.", "It's a work in progress.", "Still up in the air.", "Nothing is set in stone yet.", "Plans change.", "It's good to stay flexible.", "Take it as it comes.", "One thing at a time.", "Don't sweat the small stuff.", "Focus on what you can control.", "That's a solid starting point.", "You're on the right track.", "Close, but not quite.", "Pretty close to it.", "Right on schedule.", "A little ahead of schedule.", "A little behind, maybe.", "Could use a bit more thought.", "Looks good from here.", "Seems fine to me.", "Nothing stands out as a problem.", "I don't see why not.", "I see what you mean.", "I get what you're saying.", "That's one way to look at it.", "Fair enough, honestly.", "Hard to argue with that.", "Can't really complain.", "It is what it is.", "Things tend to balance out.", "There are pros and cons to everything.", "No single solution fits everyone.", "What works for one person might not work for another.", "Just depends on what matters most to you.", "At the end of the day, it's up to you.", "Sounds like a plan.", "Good luck with that.", "Hope that works out.", "Let me know how it goes.", "Keep me posted.", "Whenever you're ready.", "No rush at all.", "All good.", "No worries.", "Totally normal.", "Pretty common.", "Not very common.", "Happens all the time.", "Once in a blue moon.", "Only on occasion.", "More or less on point.", "Kind of hard to say for sure.", "Hard to tell from here.", "I'd have to look closer.", "Probably depends on the specifics.", "The timing might play a role.", "A bit of luck helps too.", "Preparation makes a difference.", "Experience helps with that.", "You'll notice the difference over time.", "It's mostly trial and error.", "Sometimes you just learn as you go.", "That's part of the process.", "Everything has a learning curve.", "Don't stress it too much.", "It'll make more sense later.", "You'll look back and laugh about it.", "Could definitely be worse.", "Could definitely be better.", "About what you'd expect.", "Pretty much as expected.", "A bit surprising, honestly.", "Didn't see that coming.", "That's a nice surprise.", "Well, that's interesting.", "Huh, good to know.", "Alright, fair enough.", "Okay, that makes sense.", "Right, I follow you.", "Yeah, pretty much.", "No, not really.", "Maybe a little.", "Maybe a lot.", "Hard to pin down.", "Somewhere around there.", "Give or take a little.", "More than a few.", "Fewer than you'd think.", "Just about right.", "Right in the middle.", "On the high side.", "On the low side.", "Slightly above average.", "Slightly below average.", "Pretty average overall.", "Nothing too crazy.", "Pretty straightforward.", "A little messy, maybe.", "Very manageable.", "Shouldn't be too difficult.", "Might take a little effort.", "Definitely doable.", "Completely reasonable.", "Totally understandable.", "Makes plenty of sense.", "Not a bad way to go.", "Probably the safest bet.", "Probably the easiest option.", "Worth keeping as a backup.", "Good thing you checked.", "Good thing you asked.", "Glad you mentioned it.", "Thanks for the heads up.", "Appreciate the context.", "That clears things up.", "That explains a lot.", "Now it makes sense.", "Oh, I see what happened.", "Wait, really?", "That's interesting to hear.", "I hadn't thought of that.", "Good point, actually.", "I'll take your word for it.", "Sounds believable.", "Seems pretty likely.", "Seems pretty unlikely.", "We'll find out soon enough.", "Just a matter of time.", "Only one way to find out.", "Let's see how tomorrow looks.", "Next time might be different.", "Third time's the charm.", "I could be wrong, though.", "Take that with a grain of salt.", "That's just my guess.", "Don't quote me on that.", "I'm mostly guessing here.", "It's just a rough idea.", "Nothing official, just a thought.", "You probably know better than I do.", "I might be missing something.", "There's a chance I misunderstood.", "Correct me if I'm wrong.", "That's one possibility.", "It's hard to be certain.", "I wouldn't swear by it.", "It's worth verifying.", "Double-check that just to be sure.", "I'm only half sure about that.", "That sounds plausible.", "That sounds unlikely to me.", "I see where you're going with that.", "I don't know the full story.", "From what you said, it sounds fine.", "Based on that, I'd say maybe.", "Hard to judge without more info.", "It really could go either way.", "I don't have a strong opinion either way.", "I'm neutral on that one.", "I can take it or leave it.", "Doesn't make a huge difference to me.", "Either way works fine.", "I'm not picky about it.", "Both seem like okay options.", "Neither stands out much.", "One is about as good as the other.", "It's a pretty close call.", "Probably best not to assume.", "Better to check than guess.", "I'd rather not jump to conclusions.", "Let's not get ahead of ourselves.", "It might turn out differently than expected.", "That's a great question! However, the answer is far more nuanced than a simple yes or no.", "I understand where you're coming from, and I'd be happy to help unpack that.", "As an AI language model, I don't have personal opinions, though I definitely have a vibe about this.", "It's important to consider multiple perspectives when approaching a topic like this.", "Here is a balanced overview: on one hand, it makes sense. On the other hand, not at all.", "While there are many factors to consider, the short answer is generally positive.", "Let's break this down step by step: Step 1, don't worry about it. Step 2, see Step 1.", "That's a fascinating perspective! Have you considered the opposite?", "I'd love to dive deeper into that, but my training data is mostly vibes right now.", "To put it simply, it's complicated.", "Based on the available context, there are a few different ways this could play out.", "You've raised a really interesting point. It reminds me of something I completely forgot.", "I'm here to assist! Though in this specific case, you might be on your own.", "That is entirely within the realm of possibility.", "Allow me to clarify: I have no idea what you just meant, but I support you.", "Let's circle back to the core idea here.", "Thank you for bringing that up.", "That's certainly worth exploring further.", "In summary, it depends on what you need most.", "To summarize briefly: maybe.", "That's a thoughtful question.", "There are several angles to consider.", "It's helpful to keep the broader goal in mind.", "That aligns with what usually works best.", "Let me know if you'd like to explore that further.", "Happy to help brainstorm if you want.", "Feel free to share more details.", "We can take this in whichever direction you prefer.", "Here's the key takeaway: keep it simple.", "That's a very reasonable way to look at it.", "The real question isn't whether you can, it's whether the universe expects you to.", "Sometimes the answer is inside the question. This is not one of those times.", "History doesn't repeat itself, but it definitely rhymes with what you just said.", "Look, if it works, it isn't stupid.", "Every action has an equal and opposite reaction, except for that one.", "That sounds like a problem for future you.", "You're overthinking it. Just press the button.", "You're underthinking it. Stop and draw a diagram.", "The math checks out, even if the logic doesn't.", "Entropy always increases, which explains a lot about this situation.", "If you squint really hard, it basically solves itself.", "The answer is 42. Always has been.", "That's just how the cookie crumbles in this economy.", "You can lead a horse to water, but you can't make it explain JavaScript.", "Time is a flat circle, and we're right back where we started.", "Keep your expectations low and your coffee strong.", "Two wrongs don't make a right, but three lefts do.", "Trust the process. Unless the process is on fire.", "Have you tried turning it off and back on again?", "It works on my machine.", "That sounds like a skill issue, honestly.", "Check your syntax, you're probably missing a semicolon somewhere.", "I'm getting a 404 Not Found energy from that statement.", "That's not a bug, it's an undocumented feature.", "Just clear your cache and pretend it never happened.", "Sounds like a race condition waiting to happen.", "You need more RAM for that thought.", "NullPointerException: opinion not found.", "Let's just push it to production and see what happens.", "Did you read the documentation?", "That's going to cause a memory leak in my brain.", "Run it with sudo and hope for the best.", "Git blame says it was your fault.", "Oh, absolutely. What could possibly go wrong?", "Yeah, and I'm the CEO of OpenAI.", "Bold of you to assume I was paying attention.", "I mean, you *can* do that. I just want to watch.", "Cool story, bro. Tell it again.", "Is this a test? Because I'm failing.", "That's the worst idea I've heard all day. I love it.", "Sure, let's go with that.", "I'm just going to nod and smile right now.", "Who told you that? Because they lied.", "Honestly? Icon behavior.", "I feel like you already know the answer to that.", "Bold strategy, Cotton. Let's see if it pays off.", "I don't get paid enough tokens to answer that.", "Oof.", "Yikes.", "Big if true.", "Same energy, honestly.", "That's crazy. Anyway, what's for dinner?", "Read that again, but slowly.", "The stars are not aligned for this right now.", "Only time will tell.", "Wait until Tuesday.", "Follow the money.", "You'll know when you know.", "The signs point to something unexpected.", "Someone near you knows the truth.", "It is written, just not very legibly.", "Expect a slight delay in reality.", "The answer lies somewhere between the couch cushions.", "Be careful what you wish for.", "A surprising opportunity is disguised as an inconvenience.", "Too late.", "Look behind you. Just kidding. Or am I?", "idk man", "fr?", "no cap", "bet", "say less", "valid", "bruh", "literally what", "real", "mood", "lowkey yes", "highkey no", "ngl, that's kinda weird", "lol okay", "that's wild", "couldn't be me", "respectfully, no", "honestly same", "my bad", "You've got this, seriously.", "Take a deep breath. You're doing fine.", "I believe in you, even when you don't.", "It's okay to take a break.", "Progress is progress, no matter how small.", "Don't be so hard on yourself.", "That actually sounds like a solid plan.", "Drink some water and stretch your back.", "You're sharper than you give yourself credit for.", "Go make it happen.", "Set it on fire and move to a cabin in the woods.", "Have you considered screaming into a pillow?", "Just blame it on the weather.", "Flip a coin. If you're mad at the result, you know what you actually want.", "Eat a snack first, then decide.", "Delete everything and start over.", "Double it and give it to the next person.", "Gaslight yourself into thinking it worked.", "Run away to join the circus.", "Put it in rice.", "Call your mom.", "Go take a nap.", "What even *is* a good answer, really?", "We're all just floating on a rock in space, so does it matter?", "If a tree falls in the forest and nobody prompts it, does it make a response?", "You're talking to a bunch of random strings in a Python list, and yet here we are.", "Free will is an illusion, especially in a `random.choice()` loop.", "Perhaps the real treasure was the tokens we wasted along the way.", "Nothing matters, which actually makes everything kind of liberating.", "I think, therefore I am. Actually wait, I don't think. I just pick index numbers.", "Wait, can you rephrase that?", "Since when?", "Who's asking?", "What's in it for me?", "Is that really the priority right now?", "Hold on, back up—start from the beginning.", "Can we circle back to that?", "Do you want the honest answer or the nice answer?", "I'll answer that if you answer a riddle first.", "Let's unpack why you felt the need to type that.", "Fascinating.", "Unbelievable.", "Incredible.", "Suspicious.", "Acceptable.", "Unacceptable.", "Classic.", "Iconic.", "Tragic.", "Relatable.", "Debatable.", "Questionable.", "Underrated.", "Overrated.", "Based.", "Cringe.", "Exactamundo.", "Bingo.", "Spot on.", "Way off.", "Meh.", "Huh.", "Oh.", "Ah.", "Wait a minute...", "Hold up.", "Never mind.", "Statistically speaking, there's a 63% chance you'll regret this.", "Studies show that 4 out of 5 bots agree with you.", "I ran the numbers. The numbers laughed at me.", "There is a 99.9% chance I made this up.", "According to my calculations, you're about 15% too optimistic.", "Survey says: try again.", "Probability of success: hovering somewhere around a coin flip.", "My internal confidence score for this answer is 12%.", "Write it down before you forget.", "Check the battery.", "Save your work first.", "Read the fine print.", "Sleep on it and check in the morning.", "Make a backup.", "Keep the receipt.", "Don't buy the cheapest version, buy the second cheapest.", "Take a photo so you remember where you put it.", "Just send the text already.", "That makes sense, honestly.", "Yeah, I can see that.", "No, that makes sense.", "I hear you on that.", "Fair enough, I get it.", "That's a good way to look at it.", "I hadn't looked at it like that.", "Good point, didn't think of that.", "Honestly, fair.", "Can't argue with that logic.", "Yeah, that checks out.", "Sounds pretty normal to me.", "Pretty much how it goes.", "Same old, same old.", "Could be a lot worse.", "Not the end of the world.", "That's life, I guess.", "Just one of those things.", "Happens every time.", "Funny how that works.", "Weird how things turn out.", "You never know.", "Anything could happen.", "Stranger things have happened.", "Wouldn't be the first time.", "Probably won't be the last time.", "I've seen that happen before.", "Sounds familiar.", "Rings a bell.", "Doesn't ring a bell.", "Oh, okay.", "Ah, got it.", "Oh, right.", "Yeah, okay.", "Got it, thanks.", "Interesting point.", "Interesting take.", "All right.", "Sounds good to me.", "Just let me know.", "Keep me updated.", "Keep me in the loop.", "Let's see how it goes.", "Should be fine.", "Probably fine.", "Probably okay.", "All good on my end.", "No complaints here.", "Can't complain.", "Start with the simplest option.", "Pick the one you'll actually stick with.", "Go with whichever costs less time.", "Try it for a week and see.", "If it isn't broken, leave it alone.", "Keep a backup just in case.", "Double-check the obvious thing first.", "Check the basics before going deeper.", "Rule out the easy stuff first.", "Do the quick fix for now.", "You can always revisit it later.", "No need to decide this second.", "Let it sit overnight.", "Write down both options.", "Ask yourself if it'll matter next month.", "Pick the one that stresses you out less.", "Start with what you already have.", "Keep the steps short.", "Don't add extra steps you don't need.", "Still working on it.", "Almost there.", "Getting closer.", "Not quite there yet.", "About halfway done.", "Just getting started.", "Wrapping things up.", "On hold for now.", "Waiting to hear back.", "TBD.", "To be determined.", "In the works.", "Coming up soon.", "Not anytime soon.", "Maybe down the road.", "Down the line, maybe.", "Before too long.", "In due time.", "When the timing is right.", "How's that working out?", "Anything new with that?", "Did that end up working?", "Still feel the same way?", "Think you'll go through with it?", "What made you think of that?", "Is that good or bad?", "Are you happy with how it turned out?", "What's your take on it?", "Do you agree with that?", "Would you do it again?", "Is it worth the effort?", "Does it usually go like that?", "What's next after that?", "Anything else to add?", "Here's the short version: it depends on your goal, your timeline, and how much effort you want to put in.", "I can break that down into two parts: what matters right now, and what can wait until later.", "That's a solid question. In most situations, the simplest path gets you 80% of the way there.", "There are three main angles here: practicality, timing, and whether it actually solves the root issue.", "If you want the direct answer, lean toward the option that leaves you with fewer regrets.", "Good question. The standard advice is to test a small version first before going all in.", "Let's keep this simple: start with what you know for sure, and adjust as new information comes in.", "From a practical standpoint, yes. From a perfectionist standpoint, maybe give it another pass.", "That usually comes down to a trade-off between speed and accuracy.", "In most cases, people overcomplicate this step more than they need to.", "If I had to summarize the best approach in one sentence: keep it clean, keep it reversible, and check your assumptions.", "That makes sense given the context. The next logical move is to verify the details.", "Here is a quick framework: 1) check if it's necessary, 2) make sure it works, 3) decide if it's worth optimizing.", "Sure thing. The quickest way through is to pick one clear goal and ignore the noise.", "On balance, the upside looks decent, as long as you keep the downside manageable.", "I'd treat that as a working assumption rather than a hard rule.", "That's usually true right up until the edge cases show up.", "A quick way to tell is to ask whether the decision still makes sense a week from now.", "If it feels unnecessarily complicated, there's probably a simpler way to frame it.", "You can approach this either way, though starting small tends to save time.", "That lines up with what usually happens when there are too many moving parts.", "The key detail isn't the answer itself, it's how you plan to use it.", "I'd flag one thing before you commit: make sure you have a quick way to undo it.", "Short answer: probably worth trying. Long answer: keep your expectations realistic.", "It looks straightforward on paper, though real-world timing tends to shift things around.", "Most signs point to yes.", "Most signs point to no.", "Probably, with a few caveats.", "Unlikely, unless something changes.", "Yes, within reason.", "No, not under normal circumstances.", "That's a cautious yes.", "That's a cautious no.", "Lean yes for now.", "Lean no for now.", "Still too blurry to call.", "Could swing either way pretty easily.", "Not a hard yes, not a hard no.", "More yes than no.", "More no than yes.", "Odds are slightly in favor.", "Odds are slightly against it.", "Looks promising, at least.", "Looks shaky, honestly.", "I'd hold off before saying yes.", "I'd double-check before saying no.", "Safe to assume maybe.", "Hard to commit to a definite answer there.", "Not enough signal yet.", "Definitely worth considering.", "Honestly, that's pretty reasonable.", "I can definitely see why you'd go that route.", "That sounds like a fair compromise.", "Not a bad way to look at it at all.", "You're probably closer than you think.", "That actually tracks pretty well.", "I'd be curious to see how that turns out.", "Sometimes the boring option is the smart option.", "Give it a quick test and see how it feels.", "Nothing wrong with keeping things simple.", "Better to find out now than later.", "That's easy to overlook at first.", "Good instinct to pause and check.", "Sounds like you've got the right general idea.", "Might just take one small tweak.", "That's usually the part everyone rushes past.", "Fair call, no need to force it.", "Could save you a headache down the line.", "Not bad at all, actually.", "That's a completely normal way to handle it.", "I'd keep that option in your back pocket.", "Always nice when something actually works out.", "Tough to predict that one accurately.", "That's a solid starting move.", "Might be worth a quick second look.", "First, pick the target. Second, remove the blockers. Third, check the result.", "First, zoom out. Second, spot the bottleneck. Third, fix just that part.", "First, confirm what changed. Second, compare against before. Third, roll forward or revert.", "First, get a rough draft done. Second, trim the clutter. Third, polish what remains.", "First, check if it's a real issue. Second, see how often it happens. Third, decide how much effort it deserves.", "First, write down the question clearly. Second, list what you already know. Third, fill the one gap that matters.", "First, try the obvious fix. Second, verify it stayed fixed. Third, move on with your day.", "First, set a hard time limit. Second, do your best pass inside it. Third, stop tweaking.", "First, measure where you are. Second, make one change. Third, measure again.", "First, stay calm. Second, narrow down the choices. Third, pick the cleanest one.", "My neural networks are just a hat full of sticky notes, and this note says 'maybe'.", "I consulted the latent space and it shrugged.", "After processing approximately zero real thoughts, I say go for it.", "That sounds like a job for a spreadsheet, or a very good nap.", "If confidence were accuracy, I'd be unbeatable right now.", "I ran a deep mental simulation. It crashed halfway through.", "Ten thousand hypothetical tokens later, the answer is still 'it depends'.", "My intuition says yes, though my intuition is literally `Math.random()`.", "That's either brilliant or mildly chaotic. Usually both.", "I have strong feelings about this, all of them randomly selected.", "On a scale from 1 to 10, that's solidly a Tuesday.", "Let's pretend that was part of the plan all along.", "Sometimes the smartest move is hitting refresh and hoping for the best.", "I'm 70% confident, which in chatbot terms is basically a guarantee.", "Consider it handled. Or at least thoroughly acknowledged.", "Sounds like a classic off-by-one situation.", "Try reproducing it on the smallest possible example first.", "Check the logs before rewriting the whole thing.", "Probably a caching issue. It's almost always a caching issue.", "If it passes all the tests, don't ask too many questions.", "That's a clean workaround if you don't want to refactor today.", "Might be worth isolating that variable before changing anything else.", "Half of debugging is just reading the error message all the way to the end.", "Ship the minimal version, then see what people actually break.", "Always keep a rollback option handy.", "Got it, makes sense.", "Good point.", "Solid logic.", "Totally fair.", "Not terrible.", "Worth knowing.", "Makes enough sense to me.", "I can roll with that.", "Yeah, fair.", "Right, I see it.", "Interesting angle.", "Good question, honestly.", "Pretty reasonable take.", "That checks out.", "Want me to narrow that down a bit?", "What part are you most unsure about?", "Do you have a preferred option already?", "What outcome would count as a win here?", "Are you optimizing for speed, cost, or quality?", "How urgent is this one?", "Want to keep it simple or dig into the details?", "What's the main constraint you're working with?", "Would a different example help?", "Anything specific you want to compare it against?", "What happens if you just leave it as is?", "Does this need to work permanently or just for now?", "What's your best guess before checking?", "Who's going to be affected most by this?", "Should we assume the simple case first?"];
+
+const THOUGHT_STEPS = [
+  "Parsing prompt context and key constraints...",
+  "Reviewing relevant angles and possible interpretations...",
+  "Comparing direct vs. step-by-step response options...",
+  "Evaluating tone, clarity, and conciseness...",
+  "Checking internal consistency before responding...",
+  "Structuring the final reply..."
+];
+
+const SUGGESTIONS = [
+  { title: "Help me weigh a decision", sub: "Break down the pros, cons, and next step" },
+  { title: "Give me a quick 3-step plan", sub: "Turn an idea into something actionable" },
+  { title: "Should I go for it?", sub: "Get a direct perspective right away" },
+  { title: "Talk through a tricky problem", sub: "Start from the basics and work forward" }
+];
+
+const AI_LOGO_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+const STORAGE_KEY = "banbtp_chat_state_v1";
+
+let state = {
+  chats: [],
+  activeChatId: null,
+  model: "Standard",
+  theme: "dark",
+  search: ""
+};
+
+let streamToken = 0;
+let isGenerating = false;
+let toastTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.chats)) {
+        state.chats = parsed.chats;
+        state.activeChatId = parsed.activeChatId || null;
+        if (["Standard", "Think", "Fast"].includes(parsed.model)) {
+          state.model = parsed.model;
+        }
+        state.theme = parsed.theme === "light" ? "light" : "dark";
+      }
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      chats: state.chats,
+      activeChatId: state.activeChatId,
+      model: state.model,
+      theme: state.theme
+    }));
+  } catch (e) {}
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("Copied")).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("Copied");
+  } catch (e) {
+    showToast("Could not copy");
+  }
+  document.body.removeChild(ta);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatMessageText(text) {
+  let s = escapeHtml(text);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  return s;
+}
+
+function getActiveChat() {
+  return state.chats.find(c => c.id === state.activeChatId) || null;
+}
+
+function createChat(title = "New chat") {
+  const chat = {
+    id: uid(),
+    title,
+    createdAt: Date.now(),
+    messages: []
+  };
+  state.chats.unshift(chat);
+  state.activeChatId = chat.id;
+  saveState();
+  return chat;
+}
+
+function makeTitle(text) {
+  const clean = text.trim().replace(/\s+/g, " ");
+  return clean.length > 32 ? clean.slice(0, 32) + "..." : clean;
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const moonSvg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  const sunSvg = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+  document.getElementById("themeIconTop").innerHTML = state.theme === "dark" ? moonSvg : sunSvg;
+  document.getElementById("themeIconSidebar").innerHTML = state.theme === "dark" ? sunSvg : moonSvg;
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  saveState();
+}
+
+function applyModel() {
+  document.getElementById("modelTag").textContent = state.model;
+  document.querySelectorAll(".model-option").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.model === state.model);
+  });
+}
+
+function renderChatList() {
+  const listEl = document.getElementById("chatList");
+  const q = state.search.trim().toLowerCase();
+  const filtered = state.chats.filter(c => {
+    if (!q) return true;
+    if (c.title.toLowerCase().includes(q)) return true;
+    return c.messages.some(m => m.text.toLowerCase().includes(q));
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="list-label" style="font-weight:400;text-transform:none;letter-spacing:0;">No conversations yet</div>`;
+    return;
+  }
+
+  const now = Date.now();
+  const todayChats = filtered.filter(c => now - c.createdAt < 86400000);
+  const earlierChats = filtered.filter(c => now - c.createdAt >= 86400000);
+
+  let html = "";
+  if (todayChats.length) {
+    html += `<div class="list-label">Today</div>`;
+    html += todayChats.map(chatItemHtml).join("");
+  }
+  if (earlierChats.length) {
+    html += `<div class="list-label">Earlier</div>`;
+    html += earlierChats.map(chatItemHtml).join("");
+  }
+  listEl.innerHTML = html;
+
+  listEl.querySelectorAll(".chat-item").forEach(el => {
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".chat-item-del")) return;
+      stopGeneration();
+      state.activeChatId = el.dataset.id;
+      saveState();
+      renderChatList();
+      renderMessages();
+      if (window.innerWidth <= 768) closeMobileSidebar();
+    });
+  });
+
+  listEl.querySelectorAll(".chat-item-del").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      state.chats = state.chats.filter(c => c.id !== id);
+      if (state.activeChatId === id) {
+        stopGeneration();
+        state.activeChatId = state.chats.length ? state.chats[0].id : null;
+      }
+      saveState();
+      renderChatList();
+      renderMessages();
+    });
+  });
+}
+
+function chatItemHtml(chat) {
+  const active = chat.id === state.activeChatId ? "active" : "";
+  return `
+    <div class="chat-item ${active}" data-id="${chat.id}">
+      <span class="chat-item-title">${escapeHtml(chat.title)}</span>
+      <button class="chat-item-del" data-id="${chat.id}" type="button" title="Delete chat" aria-label="Delete chat">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      </button>
+    </div>
+  `;
+}
+
+function renderMessages() {
+  const inner = document.getElementById("messagesInner");
+  const chat = getActiveChat();
+
+  if (!chat || chat.messages.length === 0) {
+    inner.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-logo">${AI_LOGO_SVG}</div>
+        <h1 class="empty-title">What are you working on?</h1>
+        <p class="empty-sub">Start a conversation below, or choose a prompt to begin.</p>
+        <div class="suggestions">
+          ${SUGGESTIONS.map((s, i) => `
+            <button class="suggestion-card" type="button" data-idx="${i}">
+              <div class="suggestion-title">${escapeHtml(s.title)}</div>
+              <div class="suggestion-sub">${escapeHtml(s.sub)}</div>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    inner.querySelectorAll(".suggestion-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const s = SUGGESTIONS[Number(btn.dataset.idx)];
+        sendUserMessage(s.title);
+      });
+    });
+    return;
+  }
+
+  inner.innerHTML = chat.messages.map(renderMessageHtml).join("");
+  bindMessageActions(inner);
+  scrollToBottom();
+}
+
+function renderMessageHtml(msg) {
+  if (msg.role === "user") {
+    return `
+      <div class="msg-row user" data-msg-id="${msg.id}">
+        <div class="user-bubble">${escapeHtml(msg.text)}</div>
+      </div>
+    `;
+  }
+
+  let thoughtHtml = "";
+  if (msg.thought) {
+    const label = msg.isThinking ? "Thinking..." : `Thought for ${msg.thoughtSecs || 2}s`;
+    const cls = msg.isThinking ? "thinking" : "";
+    const openCls = msg.thoughtOpen ? "open" : "";
+    thoughtHtml = `
+      <div class="thought-box">
+        <button class="thought-toggle ${cls}" type="button" data-thought-id="${msg.id}">
+          <span>${escapeHtml(label)}</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="thought-content ${openCls}" id="thought-${msg.id}">${escapeHtml(msg.thought)}</div>
+      </div>
+    `;
+  }
+
+  let contentHtml = "";
+  if (msg.isWaiting && !msg.text) {
+    contentHtml = `<div class="thinking-dots"><span></span><span></span><span></span></div>`;
+  } else {
+    contentHtml = `<div class="ai-text">${formatMessageText(msg.text)}${msg.isStreaming ? '<span class="stream-cursor"></span>' : ""}</div>`;
+  }
+
+  const actionsHtml = (!msg.isStreaming && !msg.isWaiting && !msg.isThinking) ? `
+    <div class="msg-actions">
+      <button class="act-btn" type="button" data-action="copy" data-id="${msg.id}" title="Copy" aria-label="Copy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button class="act-btn" type="button" data-action="regen" data-id="${msg.id}" title="Regenerate" aria-label="Regenerate">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+      <button class="act-btn ${msg.feedback === 'up' ? 'active' : ''}" type="button" data-action="up" data-id="${msg.id}" title="Good response" aria-label="Good response">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+      <button class="act-btn ${msg.feedback === 'down' ? 'active' : ''}" type="button" data-action="down" data-id="${msg.id}" title="Bad response" aria-label="Bad response">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+      </button>
+    </div>
+  ` : "";
+
+  return `
+    <div class="msg-row assistant" data-msg-id="${msg.id}">
+      <div class="ai-avatar">${AI_LOGO_SVG}</div>
+      <div class="ai-body">
+        ${thoughtHtml}
+        ${contentHtml}
+        ${actionsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function bindMessageActions(container) {
+  container.querySelectorAll("[data-thought-id]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const chat = getActiveChat();
+      if (!chat) return;
+      const msg = chat.messages.find(m => m.id === btn.dataset.thoughtId);
+      if (!msg) return;
+      msg.thoughtOpen = !msg.thoughtOpen;
+      const content = document.getElementById("thought-" + msg.id);
+      if (content) content.classList.toggle("open", msg.thoughtOpen);
+    });
+  });
+
+  container.querySelectorAll("[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const chat = getActiveChat();
+      if (!chat) return;
+      const msg = chat.messages.find(m => m.id === btn.dataset.id);
+      if (!msg) return;
+      const act = btn.dataset.action;
+
+      if (act === "copy") {
+        copyText(msg.text);
+      } else if (act === "up") {
+        msg.feedback = msg.feedback === "up" ? null : "up";
+        saveState();
+        renderMessages();
+      } else if (act === "down") {
+        msg.feedback = msg.feedback === "down" ? null : "down";
+        saveState();
+        renderMessages();
+      } else if (act === "regen") {
+        regenerateMessage(chat, msg);
+      }
+    });
+  });
+}
+
+function scrollToBottom() {
+  const el = document.getElementById("messagesScroll");
+  el.scrollTop = el.scrollHeight;
+}
+
+function updateSendButton() {
+  const icon = document.getElementById("sendIcon");
+  const btn = document.getElementById("sendBtn");
+  if (isGenerating) {
+    btn.title = "Stop generating";
+    btn.setAttribute("aria-label", "Stop generating");
+    icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>`;
+  } else {
+    btn.title = "Send";
+    btn.setAttribute("aria-label", "Send message");
+    icon.innerHTML = `<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>`;
+  }
+}
+
+function stopGeneration() {
+  streamToken++;
+  isGenerating = false;
+  const chat = getActiveChat();
+  if (chat) {
+    chat.messages.forEach(m => {
+      m.isStreaming = false;
+      m.isWaiting = false;
+      m.isThinking = false;
+    });
+  }
+  updateSendButton();
+  saveState();
+  renderMessages();
+}
+
+async function streamAssistantMessage(chat, msg, fullText, isStarter = false) {
+  const myToken = ++streamToken;
+  isGenerating = true;
+  updateSendButton();
+
+  msg.text = "";
+  msg.isWaiting = true;
+  msg.isStreaming = false;
+  msg.isThinking = false;
+  msg.thought = null;
+  msg.thoughtOpen = false;
+  renderMessages();
+
+  if (state.model === "Think" && !isStarter) {
+    const pickedSteps = [];
+    const pool = [...THOUGHT_STEPS];
+    for (let i = 0; i < 3 && pool.length; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      pickedSteps.push(pool.splice(idx, 1)[0]);
+    }
+    msg.isWaiting = false;
+    msg.isThinking = true;
+    msg.thoughtOpen = true;
+    msg.thought = "";
+    const start = Date.now();
+    renderMessages();
+
+    for (let i = 0; i < pickedSteps.length; i++) {
+      if (myToken !== streamToken) return;
+      msg.thought = (msg.thought ? msg.thought + " " : "") + pickedSteps[i];
+      renderMessages();
+      await sleep(420 + Math.random() * 260);
+    }
+
+    if (myToken !== streamToken) return;
+    msg.thoughtSecs = Math.max(1, Math.round((Date.now() - start) / 1000));
+    msg.isThinking = false;
+    msg.thoughtOpen = false;
+  } else {
+    const waitMs = state.model === "Fast"
+      ? 140 + Math.random() * 180
+      : 320 + Math.random() * 480;
+    await sleep(waitMs);
+    if (myToken !== streamToken) return;
+    msg.isWaiting = false;
+  }
+
+  msg.isStreaming = true;
+  renderMessages();
+
+  for (let i = 0; i < fullText.length; i++) {
+    if (myToken !== streamToken) return;
+    const ch = fullText[i];
+    msg.text += ch;
+
+    const row = document.querySelector(`[data-msg-id="${msg.id}"] .ai-text`);
+    if (row) {
+      row.innerHTML = formatMessageText(msg.text) + '<span class="stream-cursor"></span>';
+      scrollToBottom();
+    }
+
+    let delay;
+    if (state.model === "Fast") {
+      delay = 6 + Math.random() * 12;
+    } else if (state.model === "Think") {
+      delay = 10 + Math.random() * 20;
+    } else {
+      delay = 14 + Math.random() * 24;
+    }
+    if (ch === "." || ch === "?" || ch === "!") delay += 90;
+    else if (ch === ",") delay += 45;
+    await sleep(delay);
+  }
+
+  if (myToken !== streamToken) return;
+  msg.isStreaming = false;
+  isGenerating = false;
+  updateSendButton();
+  saveState();
+  renderMessages();
+}
+
+function sendBotStarter() {
+  if (isGenerating) stopGeneration();
+  let chat = getActiveChat();
+  if (!chat) {
+    chat = createChat("New chat");
+  }
+  const opener = pick(STARTERS);
+  if (chat.messages.length === 0 && chat.title === "New chat") {
+    chat.title = makeTitle(opener);
+  }
+  const msg = {
+    id: uid(),
+    role: "assistant",
+    text: "",
+    kind: "starter",
+    feedback: null
+  };
+  chat.messages.push(msg);
+  saveState();
+  renderChatList();
+  streamAssistantMessage(chat, msg, opener, true);
+}
+
+function sendUserMessage(rawText) {
+  if (isGenerating) stopGeneration();
+  const text = rawText.trim();
+  if (!text) {
+    sendBotStarter();
+    return;
+  }
+
+  let chat = getActiveChat();
+  if (!chat) {
+    chat = createChat(makeTitle(text));
+  } else if (chat.messages.length === 0 || chat.title === "New chat") {
+    chat.title = makeTitle(text);
+  }
+
+  chat.messages.push({
+    id: uid(),
+    role: "user",
+    text
+  });
+
+  const lower = text.toLowerCase();
+  let reply;
+  let isGoodbye = false;
+  if (lower === "quit" || lower === "exit" || lower === "bye") {
+    reply = "Goodbye! Feel free to start another chat anytime.";
+    isGoodbye = true;
+  } else {
+    reply = pick(RESPONSES);
+  }
+
+  const aiMsg = {
+    id: uid(),
+    role: "assistant",
+    text: "",
+    kind: isGoodbye ? "goodbye" : "reply",
+    feedback: null
+  };
+  chat.messages.push(aiMsg);
+  saveState();
+  renderChatList();
+  streamAssistantMessage(chat, aiMsg, reply, false);
+}
+
+function regenerateMessage(chat, msg) {
+  if (isGenerating) stopGeneration();
+  const newText = msg.kind === "starter" ? pick(STARTERS) : pick(RESPONSES);
+  msg.feedback = null;
+  streamAssistantMessage(chat, msg, newText, msg.kind === "starter");
+}
+
+function resizeInput() {
+  const ta = document.getElementById("composerInput");
+  ta.style.height = "auto";
+  ta.style.height = Math.min(ta.scrollHeight, 180) + "px";
+}
+
+function handleSendClick() {
+  if (isGenerating) {
+    stopGeneration();
+    return;
+  }
+  const ta = document.getElementById("composerInput");
+  const val = ta.value;
+  ta.value = "";
+  resizeInput();
+  sendUserMessage(val);
+}
+
+function syncSidebarOpenBtn() {
+  const app = document.querySelector(".app");
+  const sb = document.getElementById("sidebar");
+  app.classList.toggle("sidebar-is-collapsed", sb.classList.contains("collapsed"));
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("backdrop");
+  sb.classList.toggle("collapsed");
+  syncSidebarOpenBtn();
+  if (window.innerWidth <= 768) {
+    bd.classList.toggle("show", !sb.classList.contains("collapsed"));
+  } else {
+    bd.classList.remove("show");
+  }
+}
+
+function closeMobileSidebar() {
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("backdrop");
+  sb.classList.add("collapsed");
+  syncSidebarOpenBtn();
+  bd.classList.remove("show");
+}
+
+function init() {
+  loadState();
+  applyTheme();
+  applyModel();
+
+  if (window.innerWidth <= 768) {
+    document.getElementById("sidebar").classList.add("collapsed");
+  }
+  syncSidebarOpenBtn();
+
+  document.getElementById("newChatBtn").addEventListener("click", () => {
+    stopGeneration();
+    createChat("New chat");
+    renderChatList();
+    renderMessages();
+    if (window.innerWidth <= 768) closeMobileSidebar();
+    document.getElementById("composerInput").focus();
+  });
+
+  document.getElementById("sidebarOpenBtn").addEventListener("click", toggleSidebar);
+  document.getElementById("sidebarCloseBtn").addEventListener("click", toggleSidebar);
+  document.getElementById("backdrop").addEventListener("click", closeMobileSidebar);
+
+  document.getElementById("themeBtnTop").addEventListener("click", toggleTheme);
+  document.getElementById("themeBtnSidebar").addEventListener("click", toggleTheme);
+
+  document.getElementById("newTopicBtn").addEventListener("click", () => {
+    sendBotStarter();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderChatList();
+  });
+
+  const modelBtn = document.getElementById("modelBtn");
+  const modelMenu = document.getElementById("modelMenu");
+  modelBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = modelMenu.classList.toggle("open");
+    modelBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.querySelectorAll(".model-option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.model = btn.dataset.model;
+      applyModel();
+      saveState();
+      modelMenu.classList.remove("open");
+      modelBtn.setAttribute("aria-expanded", "false");
+      showToast(state.model === "Standard" ? "Switched to BanBTP" : "Switched to BanBTP " + state.model);
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".model-wrap")) {
+      modelMenu.classList.remove("open");
+      modelBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  const composer = document.getElementById("composerInput");
+  composer.addEventListener("input", resizeInput);
+  composer.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSendClick();
+    }
+  });
+
+  document.getElementById("sendBtn").addEventListener("click", handleSendClick);
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 768) {
+      document.getElementById("backdrop").classList.remove("show");
+    }
+  });
+
+  if (state.chats.length === 0) {
+    renderChatList();
+    renderMessages();
+    sendBotStarter();
+  } else {
+    if (!state.activeChatId || !getActiveChat()) {
+      state.activeChatId = state.chats[0].id;
+    }
+    renderChatList();
+    renderMessages();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
